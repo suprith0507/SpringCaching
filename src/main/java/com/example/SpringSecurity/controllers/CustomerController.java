@@ -5,6 +5,7 @@ import com.example.SpringSecurity.dtos.CustomerResponseDTO;
 import com.example.SpringSecurity.services.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class CustomerController {
 
     private final CustomerService customerService;
 
-    @GetMapping
+    @GetMapping("/all")
     public ResponseEntity<List<CustomerResponseDTO>>
     getAllCustomers() {
 
@@ -26,7 +27,7 @@ public class CustomerController {
                 customerService.getAllCustomers());
     }
 
-    @GetMapping("/{customerId}")
+    @GetMapping("/getCustomerById/{customerId}")
     public ResponseEntity<CustomerResponseDTO>
     getCustomerById(
             @PathVariable Long customerId) {
@@ -36,7 +37,7 @@ public class CustomerController {
                         customerId));
     }
 
-    @PostMapping
+    @PostMapping("/saveCustomer")
     public ResponseEntity<CustomerResponseDTO>
     insertCustomer(
 
@@ -52,7 +53,8 @@ public class CustomerController {
                                 customerRequestDTO));
     }
 
-    @PutMapping("/{customerId}")
+
+    @PutMapping("/updateCustomer/{customerId}")
     public ResponseEntity<CustomerResponseDTO>
     updateCustomerDetails(
 
@@ -69,7 +71,7 @@ public class CustomerController {
                         customerRequestDTO));
     }
 
-    @DeleteMapping("/{customerId}")
+    @DeleteMapping("/deleteCustomer/{customerId}")
     public ResponseEntity<String>
     deleteCustomerById(
             @PathVariable Long customerId) {

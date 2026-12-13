@@ -10,7 +10,11 @@ import com.example.SpringSecurity.repositories.CustomerRepository;
 import com.example.SpringSecurity.services.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
-import org.springframework.security.crypto.password.PasswordEncoder;
+//import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,7 +25,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
 
-    private final PasswordEncoder passwordEncoder;
+   // private final PasswordEncoder passwordEncoder;
 
     private final ModelMapper modelMapper;
 
@@ -36,6 +40,7 @@ public class CustomerServiceImpl implements CustomerService {
      * USING MODELMAPPER
      * ============================================================
      */
+    @Cacheable(cacheNames = "CustomersCache",key = "'ALL_CUSTOMERS'") // if you dont give key then your
     @Override
     public List<CustomerResponseDTO> getAllCustomers() {
 
@@ -58,6 +63,7 @@ public class CustomerServiceImpl implements CustomerService {
      * USING MODELMAPPER
      * ============================================================
      */
+    @Cacheable(cacheNames = "CustomersCache",key = "#customerId")
     @Override
     public CustomerResponseDTO getCustomerById(
             Long customerId) {
@@ -84,6 +90,11 @@ public class CustomerServiceImpl implements CustomerService {
      * USING MAPSTRUCT
      * ============================================================
      */
+    //@CachePut(cacheNames = "CustomersCache",key = "#result.customerId") // this will only store that new entry into cache with new key. getlistkey cache is not updated.
+    @Caching(
+            put=@CachePut(cacheNames = "CustomersCache",key = "#result.customerId"),
+            evict =@CacheEvict(cacheNames = "CustomersCache",key="'ALL_CUSTOMERS'")
+    )
     @Override
     public CustomerResponseDTO insertCustomer(
             CustomerRequestDTO customerRequestDTO) {
@@ -101,8 +112,10 @@ public class CustomerServiceImpl implements CustomerService {
                         customerRequestDTO);
 
         customerEntity.setPassword(
-                passwordEncoder.encode(
-                        customerRequestDTO.getPassword()));
+                //passwordEncoder.encode(
+                        customerRequestDTO.getPassword()
+        //)
+    );
 
         CustomerEntity savedCustomer =
                 customerRepository.save(
@@ -127,7 +140,13 @@ public class CustomerServiceImpl implements CustomerService {
      * only non-null fields are updated.
      * ============================================================
      */
+   // @CachePut(cacheNames = "CustomersCache",key = "#customerId") doesnt update the Allcustomers key and hence getall will serve stale data
+    @Caching(
+            put=@CachePut(cacheNames = "CustomersCache",key = "#customerId"),
+            evict =@CacheEvict(cacheNames = "CustomersCache",key="'ALL_CUSTOMERS'")
+    )
     @Override
+
     public CustomerResponseDTO updateCustomerDetails(
             Long customerId,
             CustomerRequestDTO customerRequestDTO) {
@@ -148,8 +167,10 @@ public class CustomerServiceImpl implements CustomerService {
                 && !customerRequestDTO.getPassword().isBlank()) {
 
             existingCustomer.setPassword(
-                    passwordEncoder.encode(
-                            customerRequestDTO.getPassword()));
+                   // passwordEncoder.encode(
+                            customerRequestDTO.getPassword()
+            //)
+        );
         }
 
         CustomerEntity updatedCustomer =
@@ -167,6 +188,12 @@ public class CustomerServiceImpl implements CustomerService {
      * DELETE CUSTOMER BY ID
      * ============================================================
      */
+    @Caching(
+            evict={ @CacheEvict(cacheNames = "CustomersCache",key = "#customerId"),
+                    @CacheEvict(cacheNames = "CustomersCache",key = "'ALL_CUSTOMERS'")
+                  }
+
+    )
     @Override
     public void deleteCustomerById(
             Long customerId) {

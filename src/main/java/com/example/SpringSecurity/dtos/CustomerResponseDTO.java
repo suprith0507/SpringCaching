@@ -2,12 +2,14 @@ package com.example.SpringSecurity.dtos;
 
 import lombok.*;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CustomerResponseDTO {
+public class CustomerResponseDTO implements Serializable {
 
     private Long customerId;
 

@@ -1,8 +1,8 @@
 package com.example.SpringSecurity.configs;
 
 import org.springframework.data.domain.AuditorAware;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+//import org.springframework.security.core.Authentication;
+//import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -14,16 +14,17 @@ public class AuditAwareImpl
     @Override
     public Optional<String> getCurrentAuditor() {
 
-        Authentication authentication =
+        //Authentication authentication;
+     /*   Authentication authentication =
                 SecurityContextHolder
                         .getContext()
                         .getAuthentication();
-
-        if(authentication == null) {
+*/
+        //if(authentication == null) {
             return Optional.of("SYSTEM");
-        }
+       // }
 
-        return Optional.of(
-                authentication.getName());
+       // return Optional.of(
+          //      authentication.getName());
     }
 }
